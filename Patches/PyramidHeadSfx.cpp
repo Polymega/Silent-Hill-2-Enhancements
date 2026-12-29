@@ -20,6 +20,7 @@
 #include "Common\Settings.h"
 #include "Common\Utils.h"
 #include "Logging\Logging.h"
+#include "SfxPatch.h"
 
 // Variables for ASM
 void* jmpScrapeSfxReturnAddr = nullptr;
@@ -27,13 +28,40 @@ void* jmpFootstepSfxReturnAddr = nullptr;
 
 int(*shPlaySoundDirNoStatus)(int sound_index, float volume, float* pos) = nullptr;
 
+bool ExtraSfxActive = false;
+bool DisableExtraSfx = false;
+
 bool EnableGreatKnifeScrapeSfx(DWORD* enData)
 {
-    if (GetRoomID() != R_APT_W_STAIRCASE_N) return true;
-    
     const DWORD* scp = (DWORD*)*(enData + 8);
     const float yPos = *(float*)(scp + 8);
-    return yPos <= -1000.0f;
+
+    if (GetRoomID() != R_APT_W_STAIRCASE_N || yPos <= -1000.0f)
+    {
+        if (ExtraSfxActive)
+        {
+            ExtraSfxActive = false;
+            CopyAddrRangeToSFXMap(/*dstMapIndex=*/323, /*srcAddrIndex=*/322, /*count=*/6);
+        }
+    }
+    else
+    {
+        if (DisableExtraSfx)
+        {
+            return false;
+        }
+        else if (!ExtraSfxActive)
+        {
+            ExtraSfxActive = true;
+            if (!CopyAddrRangeToSFXMap(/*dstMapIndex=*/323, /*srcAddrIndex=*/417, /*count=*/6))
+            {
+                // Silence while PH is underwater if extra SFX are unavailable.
+                DisableExtraSfx = true;
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 __declspec(naked) void __stdcall ScrapeSfxASM()

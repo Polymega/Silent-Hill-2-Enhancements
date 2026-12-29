@@ -11,6 +11,8 @@ constexpr BYTE sfxBlock[] = {
 	0x5E, 0x4B, 0x00, 0x00,
 	0xAC, 0xE8, 0x00, 0x00 };
 
+constexpr DWORD sfxExtraCount = 6;
+
 constexpr DWORD DefaultSFXAddrList[] = {
 	0,
 	5644,

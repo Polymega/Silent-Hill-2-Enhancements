@@ -820,6 +820,7 @@ void CheckRoom312Flashlight();
 void UpdateExteriorWaterVertexColors();
 
 bool CheckGameFlag(int flag);
+bool CopyAddrRangeToSFXMap(UINT dstMapIndex, UINT srcAddrIndex, UINT count);
 
 // Define the template function declaration
 template<typename T>

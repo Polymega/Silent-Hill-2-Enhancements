@@ -23,10 +23,14 @@
 #include "Common\Utils.h"
 #include "Logging\Logging.h"
 
+static void *sfxAddr = nullptr;
+static UINT IndexCount = 0;
+static DWORD NewSFXAddr[ARRAYSIZE(DefaultSFXAddrList) + sfxExtraCount] = { 0 };
+
 void PatchSFXAddr()
 {
 	// Find address for SFX indexes
-	void *sfxAddr = (void*)SearchAndGetAddresses(0x008A67DC, 0x008AA3C4, 0x008A93C4, sfxBlock, sizeof(sfxBlock), 0x00, __FUNCTION__);
+	sfxAddr = (void*)SearchAndGetAddresses(0x008A67DC, 0x008AA3C4, 0x008A93C4, sfxBlock, sizeof(sfxBlock), 0x00, __FUNCTION__);
 
 	// Address found
 	if (!sfxAddr)
@@ -56,8 +60,6 @@ void PatchSFXAddr()
 	}
 
 	// Define vars
-	UINT IndexCount = 0;
-	DWORD NewSFXAddr[ARRAYSIZE(DefaultSFXAddrList)] = { 0 };
 	DWORD size = (DWORD)infile.tellg();
 	const DWORD BlockSize = 8192;
 	std::string chunk;
@@ -65,7 +67,7 @@ void PatchSFXAddr()
 
 	// Loop through sddata.bin
 	DWORD x = 0;
-	while (x < size - 5 && IndexCount != ARRAYSIZE(DefaultSFXAddrList))
+	while (x < size - 5 && IndexCount != ARRAYSIZE(DefaultSFXAddrList) + sfxExtraCount)
 	{
 		// Read a chunk of bytes (extra 5 bytes in case the "RIFF" string spans multiple chunks)
 		infile.seekg(x);
@@ -98,7 +100,7 @@ void PatchSFXAddr()
 	infile.close();
 
 	// Log results
-	if (IndexCount != ARRAYSIZE(DefaultSFXAddrList))
+	if (IndexCount < ARRAYSIZE(DefaultSFXAddrList))
 	{
 		Logging::Log() << __FUNCTION__ << " Error: Could not find all " << ARRAYSIZE(DefaultSFXAddrList) << " indexes in sddata.bin!  Found: " << IndexCount;
 	}
@@ -118,10 +120,10 @@ void PatchSFXAddr()
 	UpdateMemoryAddress(sfxAddr, sfxArray, ARRAYSIZE(SFXAddrMap) * sizeof(DWORD));
 
 	// Find address for sddata.bin file pointer function
-	sfxAddr = (void*)SearchAndGetAddresses(0x00515110, 0x00515440, 0x00514D60, sfxPtr, sizeof(sfxPtr), 0x54, __FUNCTION__);
+	void* sfxPtrAddr = (void*)SearchAndGetAddresses(0x00515110, 0x00515440, 0x00514D60, sfxPtr, sizeof(sfxPtr), 0x54, __FUNCTION__);
 
 	// Address found
-	if (!sfxAddr)
+	if (!sfxPtrAddr)
 	{
 		Logging::Log() << __FUNCTION__ << " Error: Could not find sddata.bin pointer address in memory!";
 		return;
@@ -138,5 +140,16 @@ void PatchSFXAddr()
 	}
 
 	// Write new memory address
-	UpdateMemoryAddress(sfxAddr, &PtrBytes, sizeof(void*));
+	UpdateMemoryAddress(sfxPtrAddr, &PtrBytes, sizeof(void*));
+}
+
+bool CopyAddrRangeToSFXMap(UINT dstMapIndex, UINT srcAddrIndex, UINT count)
+{
+	if (dstMapIndex + count >= ARRAYSIZE(SFXAddrMap) || srcAddrIndex + count > IndexCount) return false;
+	
+	for (int i = 0; i < count; ++i)
+	{
+		UpdateMemoryAddress((DWORD*)sfxAddr + dstMapIndex + i, NewSFXAddr + srcAddrIndex + i, sizeof(DWORD));
+	}
+	return true;
 }
