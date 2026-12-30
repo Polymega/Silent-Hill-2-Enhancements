@@ -4,8 +4,8 @@
 The SFX files in Silent Hill 2 on the PC are stored in the `Silent Hill 2\data\sound\sddata.bin` file. This file is a very simple concatenation of wav files. There are 417 SFX files and all of these are very short, most are 1 to 2 seconds.
 
 This project contains two tools:
-* [mergebin](mergebin.cpp) - This file will take input of 417 wav files and output a single concatenated `sddata.bin` file that is ready to be used by the PC.  These files need to be located in the same folder as the tool.
-* [splitbin](splitbin.cpp) - This file will take input the `sddata.bin` Silent Hill 2 file and will output 417 wav files.
+* [mergebin](mergebin.cpp) - This file will take input of 417 wav files (423 when using the project's Audio Enhancement Pack) and output a single concatenated `sddata.bin` file that is ready to be used by the PC.  These files need to be located in the same folder as the tool.
+* [splitbin](splitbin.cpp) - This file will take input the `sddata.bin` Silent Hill 2 file and will output 417 wav files (423 when using the project's Audio Enhancement Pack).
 
 **NOTE: All wav files that are used by Silent Hill 2 in the SFX file must be mono.  Silent Hill 2 cannot handle stereo SFX files.
 
@@ -26,10 +26,10 @@ The following files have non-looping metadata added to them when you run `mergeb
 
 All other files have no metadata added to them.
 
-**NOTE: sddata352 must be saved as 16000 Hz and sddata377 at 11025 Hz in order for them to work correctly with Silent Hill 2.
+**NOTE: By default, `sddata352` must be saved as 16000 Hz and `sddata377` at 11025 Hz in order for them to work correctly with Silent Hill 2. Our project features a fix for `sddata352` to be saved and played back at 48000 Hz, whenever the fix for it is enabled.
 
 ### Instructions:
-To create the 'sddata.bin' file for Silent Hill 2 copy all the WAV files into a folder and run the `mergebin.exe` tool.  This tool will automatically create the `sddata.bin` file.  Then just copy the `sddata.bin` file over the top of the `sddata.bin` file in the `Silent Hill 2\data` folder.
+To create the `sddata.bin` file for Silent Hill 2 copy all the WAV files into a folder and run the `mergebin.exe` tool.  This tool will automatically create the `sddata.bin` file.  Then just copy the `sddata.bin` file over the top of the `sddata.bin` file in the `Silent Hill 2\data` folder.
 
 **NOTE: you will need to enable the Silent Hill 2 Enhancement ASI plugin for the updated `sddata.bin` file to work.
 
@@ -41,7 +41,7 @@ To create the 'sddata.bin' file for Silent Hill 2 copy all the WAV files into a 
 
 #### Required Files:
 1. mergebin.exe
-2. Silent Hill 2 SFX wav sound files: sddata[000...416].wav
+2. Silent Hill 2 SFX wav sound files: sddata000 - 416.wav, optionally sddata417 - 422.wav (when using the project's Audio Enhancement Pack).
 
 #### Script Files:
 	mergebin.exe
@@ -465,3 +465,10 @@ To create the 'sddata.bin' file for Silent Hill 2 copy all the WAV files into a 
 	sddata414.wav
 	sddata415.wav
 	sddata416.wav
+	sddata417.wav (additional audio file when using our project's Audio Enhancement Pack)
+	sddata418.wav (additional audio file when using our project's Audio Enhancement Pack)
+	sddata419.wav (additional audio file when using our project's Audio Enhancement Pack)
+	sddata420.wav (additional audio file when using our project's Audio Enhancement Pack)
+	sddata421.wav (additional audio file when using our project's Audio Enhancement Pack)
+	sddata422.wav (additional audio file when using our project's Audio Enhancement Pack)
+
